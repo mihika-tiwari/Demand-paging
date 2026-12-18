@@ -116,3 +116,11 @@ footer { background: var(--ink); color: #b9c8d6; padding: 22px 0; font-size: .9r
   #report table { margin-bottom: 8px; page-break-inside: avoid; }
   #report td.hit, #report td.fault, #report tr.best td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Team page */
+.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+.member { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; text-align: center; }
+.member img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; display: block; }
+.member div { padding: 16px; }
+.member h3 { margin: 0 0 2px; color: var(--ink); }
+.member p { margin: 0; color: var(--muted); font-size: .92rem; }
