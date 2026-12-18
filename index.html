@@ -1,314 +1,133 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Demand Paging and Thrashing Visualization</title>
-  <!-- Relative stylesheet path works seamlessly on GitHub Pages -->
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <div>
-        <h1>Demand Paging &amp; Thrashing Visualization</h1>
-        <p class="subtitle">
-          Interactive Operating Systems lab for <strong>LRU Page Replacement</strong>,
-          <strong>Page Faults</strong>, and <strong>CPU Thrashing</strong>.
-        </p>
-      </div>
-      <div class="header-badge" id="statusBadge" aria-live="polite">
-        <span class="status-dot"></span>
-        <span id="statusBadgeText">Ready</span>
-      </div>
-    </div>
+  <header>
+    <h1>Demand Paging and Thrashing</h1>
+    <p>Group G11 · Compare FCFS, LRU and Optimal page replacement</p>
   </header>
 
-  <main class="container main-layout">
-    <!-- ==================== 1. CONTROLS SECTION ==================== -->
-    <section class="card controls-card" aria-label="Simulation Controls">
-      <div class="card-header">
-        <h2>Simulation Controls</h2>
-        <div class="preset-group" aria-label="Preset Workloads">
-          <span class="preset-label">Presets:</span>
-          <button type="button" class="btn btn-chip" data-preset="standard">
-            Textbook Example
-          </button>
-          <button type="button" class="btn btn-chip" data-preset="locality">
-            High Locality (Low Faults)
-          </button>
-          <button type="button" class="btn btn-chip" data-preset="thrashing">
-            Thrashing Workload
-          </button>
-        </div>
-      </div>
-
-      <div class="controls-grid">
-        <!-- Page Reference String Input -->
-        <div class="control-group control-wide">
-          <label for="refStringInput">
-            Page Reference String
-            <span class="hint">(numbers separated by commas or spaces)</span>
-          </label>
-          <input
-            type="text"
-            id="refStringInput"
-            value="7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2"
-            placeholder="e.g. 7, 0, 1, 2, 0, 3, 0, 4"
-          />
-          <p class="input-error" id="inputError" role="alert" hidden></p>
-        </div>
-
-        <!-- Frame Count Control -->
-        <div class="control-group">
-          <label for="frameCountInput">
-            Physical Frames: <strong id="frameCountValue">3</strong>
-          </label>
-          <div class="range-row">
-            <input
-              type="range"
-              id="frameCountInput"
-              min="1"
-              max="7"
-              value="3"
-            />
-            <span class="range-bounds">1 – 7</span>
-          </div>
-        </div>
-
-        <!-- Animation Speed Control -->
-        <div class="control-group">
-          <label for="speedInput">
-            Step Speed: <strong id="speedValue">Normal</strong>
-          </label>
-          <div class="range-row">
-            <input
-              type="range"
-              id="speedInput"
-              min="1"
-              max="3"
-              value="2"
-            />
-            <span class="range-bounds">Slow – Fast</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Action Buttons & Thrashing Mode Toggle -->
-      <div class="action-bar">
-        <div class="button-group">
-          <button type="button" id="stepBtn" class="btn btn-secondary">
-            Step
-          </button>
-          <button type="button" id="runBtn" class="btn btn-primary">
-            Run
-          </button>
-          <button type="button" id="resetBtn" class="btn btn-outline">
-            Reset
-          </button>
-        </div>
-
-        <label class="toggle-switch" for="thrashingToggle">
-          <input type="checkbox" id="thrashingToggle" />
-          <span class="toggle-track" aria-hidden="true"></span>
-          <span class="toggle-text">
-            <strong>Thrashing Mode</strong>
-            <small>Simulate too many pages competing for too few frames</small>
-          </span>
-        </label>
+  <main>
+    <!-- How to use (for beginners) -->
+    <section class="panel intro">
+      <h2>How to use this page</h2>
+      <ol>
+        <li>Type page numbers, choose how many frames (memory slots) you have, and pick an algorithm.</li>
+        <li>Press <b>Step</b> to go one request at a time, or <b>Run</b> to watch it play slowly. <b>Pause</b> stops it anytime.</li>
+        <li>Read the sentence under the frames: it explains what just happened and why.</li>
+      </ol>
+      <div class="legend">
+        <span><i class="dot hit"></i> Hit: page already in memory</span>
+        <span><i class="dot fault"></i> Page fault: page had to be loaded from disk</span>
+        <span><i class="dot next"></i> Dashed frame: page that will be removed next</span>
       </div>
     </section>
 
-    <!-- ==================== 2. PAGING VISUALIZATION ==================== -->
-    <section class="card viz-card" aria-label="Demand Paging Visualization">
-      <div class="card-header">
-        <h2>LRU Page Replacement &amp; Memory Frames</h2>
-        <div class="legend">
-          <span class="legend-item"><span class="dot dot-hit"></span> Page Hit</span>
-          <span class="legend-item"><span class="dot dot-fault"></span> Page Fault</span>
-          <span class="legend-item"><span class="dot dot-lru"></span> LRU (Next Evicted)</span>
-        </div>
-      </div>
+    <!-- 1. Controls -->
+    <section class="panel" aria-label="Controls">
+      <label for="refInput">Page reference string (pages the program asks for, in order)</label>
+      <input id="refInput" type="text" value="1,2,3,4,1,2,5,1,2,3,4,5">
+      <p id="error" class="error" role="alert"></p>
 
-      <!-- Reference String Tape -->
-      <div class="tape-wrapper">
-        <div class="section-label">Page Reference Queue</div>
-        <div class="reference-tape" id="referenceTape" aria-live="polite"></div>
-      </div>
+      <label for="frameRange">Number of frames (memory slots): <strong id="frameCount">3</strong></label>
+      <input id="frameRange" type="range" min="1" max="7" value="3">
 
-      <!-- Live Step Explanation Banner -->
-      <div class="narration-banner" id="narrationBanner" aria-live="polite">
-        Press <strong>Step</strong> to execute one page reference, or <strong>Run</strong> to animate automatically.
-      </div>
+      <label for="algoSelect">Page replacement algorithm</label>
+      <select id="algoSelect">
+        <option value="FCFS">FCFS (First Come First Served): remove the oldest page</option>
+        <option value="LRU" selected>LRU (Least Recently Used): remove the page unused for longest</option>
+        <option value="OPT">Optimal: remove the page needed farthest in the future</option>
+      </select>
 
-      <!-- Animated Physical Frames -->
-      <div class="frames-section">
-        <div class="section-label">Physical Memory (RAM Frames)</div>
-        <div class="frames-grid" id="framesGrid"></div>
-      </div>
+      <label for="speedSelect">Speed</label>
+      <select id="speedSelect">
+        <option value="2500">Very slow (2.5 seconds per step)</option>
+        <option value="1500" selected>Slow (1.5 seconds per step)</option>
+        <option value="800">Normal (0.8 seconds per step)</option>
+      </select>
 
-      <!-- Page Fault & Hit Metrics -->
-      <div class="metrics-grid">
-        <div class="metric-box">
-          <span class="metric-label">Progress</span>
-          <strong class="metric-value" id="stepCounter">0 / 13</strong>
-        </div>
-        <div class="metric-box metric-hit">
-          <span class="metric-label">Page Hits</span>
-          <strong class="metric-value" id="hitCounter">0</strong>
-          <span class="metric-sub" id="hitRate">Hit Rate: 0.0%</span>
-        </div>
-        <div class="metric-box metric-fault">
-          <span class="metric-label">Page Faults</span>
-          <strong class="metric-value" id="faultCounter">0</strong>
-          <span class="metric-sub" id="faultRate">Fault Rate: 0.0%</span>
-        </div>
-        <div class="metric-box" id="thrashMetricBox">
-          <span class="metric-label">Paging Health</span>
-          <strong class="metric-value" id="pagingHealth">Idle</strong>
-          <span class="metric-sub" id="pagingHealthSub">Waiting to start</span>
-        </div>
-      </div>
-
-      <!-- Step-by-Step History Table -->
-      <details class="history-details" open>
-        <summary>Step-by-Step Frame Trace Table</summary>
-        <div class="table-scroll">
-          <table class="trace-table" id="traceTable">
-            <thead>
-              <tr id="traceHeadRow">
-                <th>Step</th>
-                <th>Page</th>
-                <th>Result</th>
-                <th>Evicted</th>
-              </tr>
-            </thead>
-            <tbody id="traceBody">
-              <tr class="empty-row">
-                <td colspan="4">No steps executed yet.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </section>
-
-    <!-- ==================== 3. THRASHING & CPU UTILIZATION ==================== -->
-    <section class="card thrashing-card" aria-label="Thrashing and CPU Utilization Graph">
-      <div class="card-header">
-        <div>
-          <h2>Thrashing &amp; CPU Utilization Graph</h2>
-          <p class="section-sub">
-            Illustrative OS curve showing how adding processes boosts CPU usage until frames run out and thrashing begins.
-          </p>
-        </div>
-        <span class="pill-note">Illustrative Model</span>
-      </div>
-
-      <div class="thrashing-layout">
-        <!-- Interactive Graph Canvas -->
-        <div class="chart-container">
-          <canvas
-            id="cpuChart"
-            width="680"
-            height="320"
-            aria-label="Illustrative CPU Utilization versus Degree of Multiprogramming graph"
-          ></canvas>
-        </div>
-
-        <!-- Multiprogramming Controls & Readout -->
-        <div class="thrashing-sidebar">
-          <div class="control-group">
-            <label for="processCountInput">
-              Degree of Multiprogramming (Active Processes):
-              <strong id="processCountValue">4</strong>
-            </label>
-            <input
-              type="range"
-              id="processCountInput"
-              min="1"
-              max="12"
-              value="4"
-            />
-            <div class="range-bounds">
-              <span>1 (Underutilized)</span>
-              <span>12 (Heavy Load)</span>
-            </div>
-          </div>
-
-          <div class="sim-stats">
-            <div class="stat-row">
-              <span>Available Physical Frames</span>
-              <strong id="graphFramesVal">3</strong>
-            </div>
-            <div class="stat-row">
-              <span>Working Set Demand (Pages)</span>
-              <strong id="workingSetVal">8</strong>
-            </div>
-            <div class="stat-row">
-              <span>Estimated CPU Utilization</span>
-              <strong id="cpuUtilVal">68%</strong>
-            </div>
-            <div class="stat-row">
-              <span>Paging / Disk Swap Overhead</span>
-              <strong id="swapOverheadVal">Low</strong>
-            </div>
-          </div>
-
-          <div class="thrashing-callout" id="thrashingCallout">
-            <strong>Normal Operation:</strong> Active pages fit reasonably well in RAM, so the CPU spends most of its time executing useful work.
-          </div>
-        </div>
+      <div class="buttons">
+        <button id="stepBtn">Step</button>
+        <button id="runBtn">Run</button>
+        <button id="pauseBtn" class="warn" disabled>Pause</button>
+        <button id="resetBtn" class="secondary">Reset</button>
+        <button id="pdfBtn" class="secondary">Save as PDF</button>
       </div>
     </section>
 
-    <!-- ==================== 4. STUDENT EXPLANATION ==================== -->
-    <section class="card explain-card" aria-label="Concepts Explained">
-      <h2>How It Works (Simple Guide for Students)</h2>
-      <div class="explain-grid">
-        <article class="explain-item">
-          <h3>1. Demand Paging</h3>
-          <p>
-            Instead of loading an entire program into RAM before it starts, the Operating System loads each
-            <strong>page</strong> only when the CPU actually requests ("demands") it.
-          </p>
-          <ul>
-            <li><strong>Page Hit (Green):</strong> The requested page is already in a physical RAM frame. Fast access!</li>
-            <li><strong>Page Fault (Red):</strong> The page is not in RAM. The OS must fetch it from disk, pausing the process briefly.</li>
-          </ul>
-        </article>
+    <!-- 2. Simulation -->
+    <section class="panel" aria-label="Simulation">
+      <h2>Memory frames</h2>
+      <p class="note">Pages requested (the dark one is the current request):</p>
+      <div id="queue" class="queue"></div>
+      <div id="frames" class="frames"></div>
+      <p id="message" class="message">Press Step to request the first page.</p>
 
-        <article class="explain-item">
-          <h3>2. LRU Page Replacement</h3>
-          <p>
-            When RAM frames are full and a <strong>Page Fault</strong> occurs, the OS must pick one page to evict.
-            <strong>LRU (Least Recently Used)</strong> evicts the page that has gone the longest without being accessed.
-          </p>
-          <p class="explain-tip">
-            Idea: Pages used recently are likely to be used again soon (<em>temporal locality</em>).
-          </p>
-        </article>
-
-        <article class="explain-item">
-          <h3>3. Thrashing</h3>
-          <p>
-            If too many processes run at once, their combined active pages (<em>working sets</em>) exceed the number of
-            available RAM frames.
-          </p>
-          <p>
-            Processes immediately fault on pages evicted moments earlier. The disk stays busy swapping pages in and out,
-            while <strong>CPU utilization collapses</strong> because processes spend more time paging than executing.
-          </p>
-        </article>
+      <div class="stats">
+        <div><span id="statTotal">0</span><small>requests</small></div>
+        <div><span id="statHits">0</span><small>hits</small></div>
+        <div><span id="statFaults">0</span><small>page faults</small></div>
+        <div><span id="statRate">0%</span><small>fault rate</small></div>
       </div>
+      <p class="note">Fault rate = page faults ÷ total requests. Lower is better.</p>
+
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Step</th><th>Page</th><th>Frames after</th><th>Result</th></tr></thead>
+          <tbody id="trace"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Comparison of all three algorithms -->
+    <section class="panel" aria-label="Comparison">
+      <h2>Compare all three algorithms</h2>
+      <p class="note">Same pages and same frames, full run. The best one has the fewest faults.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Algorithm</th><th>Page faults</th><th>Hits</th><th>Fault rate</th></tr></thead>
+          <tbody id="compare"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Thrashing -->
+    <section class="panel" aria-label="Thrashing">
+      <h2>Thrashing</h2>
+      <label class="check"><input id="thrashToggle" type="checkbox"> Thrashing mode</label>
+      <div id="thrashBox" hidden>
+        <label for="mpRange">Running processes: <strong id="mpCount">4</strong></label>
+        <input id="mpRange" type="range" min="1" max="12" value="4">
+        <canvas id="cpuChart" height="240"></canvas>
+        <p id="thrashMsg" class="message"></p>
+        <p class="note">Illustrative model only: it shows the usual shape of CPU use as more processes share the same memory.</p>
+      </div>
+    </section>
+
+    <!-- 5. Explanation -->
+    <section class="panel explain" aria-label="Explanation">
+      <h2>Simple explanations</h2>
+      <h3>Demand paging</h3>
+      <p>A program is split into small pieces called pages. The operating system loads a page into a memory frame only when the program needs it. If it is already there, that is a <b>hit</b>. If not, it is a <b>page fault</b> and the page is loaded from disk, which is slow.</p>
+      <h3>Page replacement</h3>
+      <p>When every frame is full and a new page is needed, one page must be removed. The algorithm decides which one:</p>
+      <ul>
+        <li><b>FCFS:</b> removes the page that has been in memory the longest.</li>
+        <li><b>LRU:</b> removes the page that was not used for the longest time.</li>
+        <li><b>Optimal:</b> removes the page that will not be needed for the longest time. It needs to know the future, so it is only used as a best-case comparison.</li>
+      </ul>
+      <h3>Thrashing</h3>
+      <p>If processes have too few frames, they fault again and again. The system spends its time moving pages between disk and memory, and the CPU does very little useful work.</p>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      Built with pure HTML, CSS &amp; JavaScript for Operating Systems education.
-    </div>
-  </footer>
+  <!-- Report used only for "Save as PDF". It is filled by script.js and shown only when printing. -->
+  <div id="report"></div>
 
   <script src="script.js"></script>
 </body>
