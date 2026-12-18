@@ -1,134 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Demand Paging and Thrashing Visualization</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header>
-    <h1>Demand Paging and Thrashing</h1>
-    <p>Group G11 · Compare FCFS, LRU and Optimal page replacement</p>
-  </header>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demand Paging and Thrashing · Paging Lab</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="nav"><div class="wrap navin">
+  <a class="brand" href="index.html"><span class="mark"><i></i><i></i><i></i></span>Paging Lab</a>
+  <nav aria-label="Main">
+    <a href="index.html" aria-current="page">Home</a><a href="simulator.html">Simulator</a><a href="thrashing.html">Thrashing Lab</a><a href="learn.html">Learn</a>
+  </nav>
+</div></header>
+<section class="hero"><div class="wrap heroin">
+  <div>
+    <h1>See how an operating system manages memory</h1>
+    <p class="lead">An interactive lab for demand paging, page replacement and thrashing. Step through FCFS, LRU and Optimal, compare their results, and find out when a system starts thrashing.</p>
+    <div class="cta"><a class="btn" href="simulator.html">Open the simulator</a><a class="btn alt" href="learn.html">Learn the basics</a></div>
+  </div>
+  <div class="demo">
+    <strong>Three memory frames</strong>
+    <div class="frames">
+      <div class="frame hit" style="animation:none">1<small>hit</small></div>
+      <div class="frame next">2<small>next out</small></div>
+      <div class="frame fault" style="animation:none">5<small>fault</small></div>
+    </div>
+    <p class="note">Green: the page was already in memory. Red: it had to be loaded from disk. Dashed: the page that will be removed next.</p>
+  </div>
+</div></section>
 
-  <main>
-    <!-- How to use (for beginners) -->
-    <section class="panel intro">
-      <h2>How to use this page</h2>
-      <ol>
-        <li>Type page numbers, choose how many frames (memory slots) you have, and pick an algorithm.</li>
-        <li>Press <b>Step</b> to go one request at a time, or <b>Run</b> to watch it play slowly. <b>Pause</b> stops it anytime.</li>
-        <li>Read the sentence under the frames: it explains what just happened and why.</li>
-      </ol>
-      <div class="legend">
-        <span><i class="dot hit"></i> Hit: page already in memory</span>
-        <span><i class="dot fault"></i> Page fault: page had to be loaded from disk</span>
-        <span><i class="dot next"></i> Dashed frame: page that will be removed next</span>
-      </div>
-    </section>
+<main class="wrap">
+  <div class="grid3">
+    <a class="card top" href="simulator.html"><h3>Simulator</h3><p>Enter pages, pick an algorithm and watch every hit and page fault, slowly, with a plain-English explanation. Export the solution as a PDF.</p></a>
+    <a class="card top" href="thrashing.html"><h3>Thrashing Lab</h3><p>Slide the number of running processes and see CPU use collapse. See how fewer frames mean more faults.</p></a>
+    <a class="card top" href="learn.html"><h3>Learn</h3><p>Short explanations of demand paging, the three algorithms and thrashing, with a glossary and viva questions.</p></a>
+  </div>
 
-    <!-- 1. Controls -->
-    <section class="panel" aria-label="Controls">
-      <label for="refInput">Page reference string (pages the program asks for, in order)</label>
-      <input id="refInput" type="text" value="1,2,3,4,1,2,5,1,2,3,4,5">
-      <p id="error" class="error" role="alert"></p>
+  <section class="panel">
+    <h2>Same pages, different results</h2>
+    <p>With the reference string <b>1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5</b> and 3 frames, the algorithms behave very differently.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Algorithm</th><th>Page faults</th><th>Idea</th></tr></thead>
+      <tbody>
+        <tr><td>FCFS</td><td>9</td><td>Remove the page that arrived first</td></tr>
+        <tr><td>LRU</td><td>10</td><td>Remove the page unused for longest</td></tr>
+        <tr class="best"><td>Optimal</td><td>7</td><td>Remove the page needed farthest in the future</td></tr>
+      </tbody></table></div>
+  </section>
 
-      <label for="frameRange">Number of frames (memory slots): <strong id="frameCount">3</strong></label>
-      <input id="frameRange" type="range" min="1" max="7" value="3">
-
-      <label for="algoSelect">Page replacement algorithm</label>
-      <select id="algoSelect">
-        <option value="FCFS">FCFS (First Come First Served): remove the oldest page</option>
-        <option value="LRU" selected>LRU (Least Recently Used): remove the page unused for longest</option>
-        <option value="OPT">Optimal: remove the page needed farthest in the future</option>
-      </select>
-
-      <label for="speedSelect">Speed</label>
-      <select id="speedSelect">
-        <option value="2500">Very slow (2.5 seconds per step)</option>
-        <option value="1500" selected>Slow (1.5 seconds per step)</option>
-        <option value="800">Normal (0.8 seconds per step)</option>
-      </select>
-
-      <div class="buttons">
-        <button id="stepBtn">Step</button>
-        <button id="runBtn">Run</button>
-        <button id="pauseBtn" class="warn" disabled>Pause</button>
-        <button id="resetBtn" class="secondary">Reset</button>
-        <button id="pdfBtn" class="secondary">Save as PDF</button>
-      </div>
-    </section>
-
-    <!-- 2. Simulation -->
-    <section class="panel" aria-label="Simulation">
-      <h2>Memory frames</h2>
-      <p class="note">Pages requested (the dark one is the current request):</p>
-      <div id="queue" class="queue"></div>
-      <div id="frames" class="frames"></div>
-      <p id="message" class="message">Press Step to request the first page.</p>
-
-      <div class="stats">
-        <div><span id="statTotal">0</span><small>requests</small></div>
-        <div><span id="statHits">0</span><small>hits</small></div>
-        <div><span id="statFaults">0</span><small>page faults</small></div>
-        <div><span id="statRate">0%</span><small>fault rate</small></div>
-      </div>
-      <p class="note">Fault rate = page faults ÷ total requests. Lower is better.</p>
-
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Step</th><th>Page</th><th>Frames after</th><th>Result</th></tr></thead>
-          <tbody id="trace"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 3. Comparison of all three algorithms -->
-    <section class="panel" aria-label="Comparison">
-      <h2>Compare all three algorithms</h2>
-      <p class="note">Same pages and same frames, full run. The best one has the fewest faults.</p>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Algorithm</th><th>Page faults</th><th>Hits</th><th>Fault rate</th></tr></thead>
-          <tbody id="compare"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 4. Thrashing -->
-    <section class="panel" aria-label="Thrashing">
-      <h2>Thrashing</h2>
-      <label class="check"><input id="thrashToggle" type="checkbox"> Thrashing mode</label>
-      <div id="thrashBox" hidden>
-        <label for="mpRange">Running processes: <strong id="mpCount">4</strong></label>
-        <input id="mpRange" type="range" min="1" max="12" value="4">
-        <canvas id="cpuChart" height="240"></canvas>
-        <p id="thrashMsg" class="message"></p>
-        <p class="note">Illustrative model only: it shows the usual shape of CPU use as more processes share the same memory.</p>
-      </div>
-    </section>
-
-    <!-- 5. Explanation -->
-    <section class="panel explain" aria-label="Explanation">
-      <h2>Simple explanations</h2>
-      <h3>Demand paging</h3>
-      <p>A program is split into small pieces called pages. The operating system loads a page into a memory frame only when the program needs it. If it is already there, that is a <b>hit</b>. If not, it is a <b>page fault</b> and the page is loaded from disk, which is slow.</p>
-      <h3>Page replacement</h3>
-      <p>When every frame is full and a new page is needed, one page must be removed. The algorithm decides which one:</p>
-      <ul>
-        <li><b>FCFS:</b> removes the page that has been in memory the longest.</li>
-        <li><b>LRU:</b> removes the page that was not used for the longest time.</li>
-        <li><b>Optimal:</b> removes the page that will not be needed for the longest time. It needs to know the future, so it is only used as a best-case comparison.</li>
-      </ul>
-      <h3>Thrashing</h3>
-      <p>If processes have too few frames, they fault again and again. The system spends its time moving pages between disk and memory, and the CPU does very little useful work.</p>
-    </section>
-  </main>
-
-  <!-- Report used only for "Save as PDF". It is filled by script.js and shown only when printing. -->
-  <div id="report"></div>
-
-  <script src="script.js"></script>
-</body>
-</html>
+  <section class="panel">
+    <h2>How the lab works</h2>
+    <ol class="steps">
+      <li><b>Enter your pages.</b> Type a reference string and choose the number of frames.</li>
+      <li><b>Run an algorithm.</b> Step through it, or press Run and pause whenever you like.</li>
+      <li><b>Compare.</b> See faults for FCFS, LRU and Optimal side by side.</li>
+      <li><b>Save your work.</b> Download the problem and its full solution as a PDF.</li>
+    </ol>
+  </section>
+</main>
+<footer><div class="wrap">Group G11 · CodeVerse · Operating Systems visual lab: demand paging and thrashing</div></footer></body></html>

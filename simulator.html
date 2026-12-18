@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Simulator · Paging Lab</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="nav"><div class="wrap navin">
+  <a class="brand" href="index.html"><span class="mark"><i></i><i></i><i></i></span>Paging Lab</a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a><a href="simulator.html" aria-current="page">Simulator</a><a href="thrashing.html">Thrashing Lab</a><a href="learn.html">Learn</a>
+  </nav>
+</div></header>
+<div class="pagehead"><div class="wrap"><h1>Page replacement simulator</h1><p>Choose an algorithm, then step through the requests one by one. Each step is explained in simple words.</p></div></div>
+<main class="wrap">
+  <div class="split">
+    <section class="panel" aria-label="Controls">
+      <label for="refInput">Page reference string</label>
+      <input id="refInput" type="text" value="1,2,3,4,1,2,5,1,2,3,4,5">
+      <p id="error" class="error" role="alert"></p>
+      <p class="note">The pages the program asks for, in order.</p>
+
+      <label for="frameRange">Frames (memory slots): <strong id="frameCount">3</strong></label>
+      <input id="frameRange" type="range" min="1" max="7" value="3">
+
+      <label for="algoSelect">Algorithm</label>
+      <select id="algoSelect">
+        <option value="FCFS">FCFS: remove the oldest page</option>
+        <option value="LRU" selected>LRU: remove the least recently used</option>
+        <option value="OPT">Optimal: remove the one needed last</option>
+      </select>
+
+      <label for="speedSelect">Speed</label>
+      <select id="speedSelect">
+        <option value="2500">Very slow (2.5 s per step)</option>
+        <option value="1500" selected>Slow (1.5 s per step)</option>
+        <option value="800">Normal (0.8 s per step)</option>
+      </select>
+
+      <div class="buttons">
+        <button id="stepBtn">Step</button><button id="runBtn">Run</button>
+        <button id="pauseBtn" class="warn" disabled>Pause</button>
+        <button id="resetBtn" class="secondary">Reset</button>
+      </div>
+      <div class="buttons"><button id="pdfBtn" class="secondary">Save as PDF</button></div>
+    </section>
+
+    <div style="display:grid;gap:22px">
+      <section class="panel" aria-label="Simulation">
+        <h2>Memory frames</h2>
+        <div class="legend"><span><i class="dot hit"></i>Hit</span><span><i class="dot fault"></i>Page fault</span><span><i class="dot next"></i>Removed next</span></div>
+        <p class="note">Requested pages (dark = current):</p>
+        <div id="queue" class="queue"></div>
+        <div id="frames" class="frames"></div>
+        <p id="message" class="message">Press Step to request the first page.</p>
+        <div class="stats">
+          <div><span id="statTotal">0</span><small>requests</small></div>
+          <div><span id="statHits">0</span><small>hits</small></div>
+          <div><span id="statFaults">0</span><small>page faults</small></div>
+          <div><span id="statRate">0%</span><small>fault rate</small></div>
+        </div>
+        <p class="note">Fault rate = page faults ÷ total requests. Lower is better.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Step</th><th>Page</th><th>Frames after</th><th>Result</th></tr></thead>
+          <tbody id="trace"></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel" aria-label="Comparison">
+        <h2>All three algorithms compared</h2>
+        <p class="note">Same pages and frames, full run. The best has the fewest faults.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Algorithm</th><th>Page faults</th><th>Hits</th><th>Fault rate</th></tr></thead>
+          <tbody id="compare"></tbody>
+        </table></div>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="report"></div>
+<script src="logic.js"></script><script src="simulator.js"></script>
+<footer><div class="wrap">Group G11 · CodeVerse · Operating Systems visual lab: demand paging and thrashing</div></footer></body></html>

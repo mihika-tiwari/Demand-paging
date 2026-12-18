@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Learn · Paging Lab</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="nav"><div class="wrap navin">
+  <a class="brand" href="index.html"><span class="mark"><i></i><i></i><i></i></span>Paging Lab</a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a><a href="simulator.html">Simulator</a><a href="thrashing.html">Thrashing Lab</a><a href="learn.html" aria-current="page">Learn</a>
+  </nav>
+</div></header>
+<div class="pagehead"><div class="wrap"><h1>Learn the basics</h1><p>Short, plain explanations. Read this first, then try the simulator.</p></div></div>
+<main class="wrap">
+  <section class="panel">
+    <h2>Demand paging</h2>
+    <p>A program is divided into equal pieces called <b>pages</b>. Memory is divided into slots of the same size called <b>frames</b>. The operating system loads a page only when the program asks for it, which is why it is called <i>demand</i> paging.</p>
+    <p>If the page is already in a frame, it is a <b>hit</b>. If not, it is a <b>page fault</b>: the page is fetched from disk, which is much slower than reading memory.</p>
+    <p class="note">Think of a small desk (memory) and a big bookshelf (disk). You keep only the books you are using on the desk.</p>
+  </section>
+
+  <section>
+    <h2>Page replacement algorithms</h2>
+    <p>When every frame is full and a new page is needed, one page must go. The algorithm chooses which.</p>
+    <div class="grid3">
+      <div class="card top"><h3>FCFS</h3><p>First Come First Served. Removes the page that has been in memory the longest, even if it is still being used. Simple, but can perform badly.</p></div>
+      <div class="card top"><h3>LRU</h3><p>Least Recently Used. Removes the page that has not been used for the longest time, assuming recent pages will be needed again soon.</p></div>
+      <div class="card top"><h3>Optimal</h3><p>Removes the page that will not be needed for the longest time. It gives the fewest faults but needs to know the future, so it is used as a benchmark.</p></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Thrashing</h2>
+    <p>If processes do not have enough frames, they fault again and again. The system spends most of its time moving pages between disk and memory, and the CPU does very little useful work. Try it in the <a href="thrashing.html">Thrashing Lab</a>.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Glossary</h2>
+    <dl>
+      <dt>Page</dt><dd>A fixed-size piece of a program.</dd>
+      <dt>Frame</dt><dd>A fixed-size slot in memory that holds one page.</dd>
+      <dt>Page fault</dt><dd>A request for a page that is not in memory.</dd>
+      <dt>Reference string</dt><dd>The list of pages a program requests, in order.</dd>
+      <dt>Fault rate</dt><dd>Page faults divided by total requests.</dd>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>Questions you may be asked</h2>
+    <details><summary>What is a page fault?</summary><p>A request for a page that is not in memory, so the OS must load it from disk.</p></details>
+    <details><summary>Why is Optimal not used in real systems?</summary><p>It needs to know which pages will be requested in the future, which the OS cannot know.</p></details>
+    <details><summary>Can more frames increase faults?</summary><p>With FCFS, sometimes yes. This is called Belady's anomaly. Try 3 and 4 frames with FCFS in the simulator.</p></details>
+    <details><summary>What causes thrashing?</summary><p>Too many processes sharing too little memory, so each one has too few frames.</p></details>
+  </section>
+</main>
+<footer><div class="wrap">Group G11 · CodeVerse · Operating Systems visual lab: demand paging and thrashing</div></footer></body></html>

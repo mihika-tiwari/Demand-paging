@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Thrashing Lab · Paging Lab</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="nav"><div class="wrap navin">
+  <a class="brand" href="index.html"><span class="mark"><i></i><i></i><i></i></span>Paging Lab</a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a><a href="simulator.html">Simulator</a><a href="thrashing.html" aria-current="page">Thrashing Lab</a><a href="learn.html">Learn</a>
+  </nav>
+</div></header>
+<div class="pagehead"><div class="wrap"><h1>Thrashing lab</h1><p>Thrashing happens when memory is too crowded and the system spends its time swapping pages instead of working.</p></div></div>
+<main class="wrap">
+  <section class="panel">
+    <h2>CPU use vs running processes</h2>
+    <p>Add processes with the slider. At first the CPU gets busier. Past a point, every process has too few frames, faults pile up and useful CPU work collapses.</p>
+    <label for="mpRange">Running processes: <strong id="mpCount">4</strong></label>
+    <input id="mpRange" type="range" min="1" max="12" value="4">
+    <canvas id="cpuChart" height="260"></canvas>
+    <p id="thrashMsg" class="message"></p>
+    <p class="note">Illustrative model only: it shows the usual shape of the curve, not measured data.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Fewer frames, more faults</h2>
+    <p>This is the cause behind thrashing. Same pages, different number of frames:</p>
+    <div class="split" style="grid-template-columns:1fr 1fr">
+      <div><label for="refInput">Page reference string</label><input id="refInput" type="text" value="1,2,3,4,1,2,5,1,2,3,4,5"><p id="error" class="error" role="alert"></p></div>
+      <div><label for="algoSelect">Algorithm</label><select id="algoSelect"><option value="FCFS">FCFS</option><option value="LRU" selected>LRU</option><option value="OPT">Optimal</option></select></div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Frames</th><th>Page faults</th><th>Fault rate</th></tr></thead>
+      <tbody id="frameTable"></tbody>
+    </table></div>
+    <p class="note">When the fault rate stays high, a process waits for the disk most of the time. That is what thrashing looks like for one process.</p>
+  </section>
+
+  <section class="panel">
+    <h2>How to stop thrashing</h2>
+    <ul class="plain">
+      <li>Run fewer processes at the same time.</li>
+      <li>Give each process enough frames for the pages it is actively using.</li>
+      <li>Add more memory (RAM).</li>
+    </ul>
+  </section>
+</main>
+<script src="logic.js"></script><script src="thrash.js"></script>
+<footer><div class="wrap">Group G11 · CodeVerse · Operating Systems visual lab: demand paging and thrashing</div></footer></body></html>
